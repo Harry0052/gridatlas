@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { announcement, valueText, viewRows, type Atlas, type MetricKey } from "../src/atlas.ts";
+import { announcement, csvText, valueText, viewRows, type Atlas, type MetricKey } from "../src/atlas.ts";
 
 const atlas: Atlas = {
   schema_version: "gridatlas.atlas.v1",
@@ -108,4 +108,15 @@ test("filters keep installed, queued, and headroom distinct", () => {
   assert.match(announcement("queued_requested_mw", queued), /Queued requested MW/);
   const keys: MetricKey[] = ["installed_nameplate_mw", "queued_requested_mw", "headroom_mw"];
   assert.equal(keys.length, 3);
+});
+
+test("CSV preserves blanks versus zero and protects spreadsheet text cells", () => {
+  const copied: Atlas = structuredClone(atlas);
+  copied.regions[0].metrics.installed_nameplate_mw.provenance.source_url = '=FORMULA("unsafe")';
+  const csv = csvText(copied);
+  assert.match(csv, /"SYN-CENTRAL","installed_nameplate_mw","available","0","2026-05-01"/);
+  assert.match(csv, /"SYN-SOUTH","installed_nameplate_mw","missing",""/);
+  assert.match(csv, /"SYN-SOUTH","queued_requested_mw","incompatible","","2026-05-01"/);
+  assert.match(csv, /"SYN-NORTH","headroom_mw","unobserved",""/);
+  assert.ok(csv.includes(`"'=FORMULA(""unsafe"")"`));
 });

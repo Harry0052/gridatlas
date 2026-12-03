@@ -1,5 +1,5 @@
 product,source_url,release_date,reporting_period,unit,region,mapping_method,content_sha256,snapshot_file,freshness_threshold_days
-installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,MIDWEST,census_state_sum,6740176504caddf77cdde0a92dfe02a4daf705f19dadb079700f3063654e2425,snapshots/midwest-installed.csv,400
-installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,NORTHEAST,census_state_sum,d73b8ba5ebd7942830d0d44820ffa262a01a9393676573996c3374d915bc165a,snapshots/northeast-installed.csv,400
-installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,SOUTH,census_state_sum,fe96036868bdd469879011f884317c0077ffa01545624cf4c7fab2bcca90d2c0,snapshots/south-installed.csv,400
-installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,WEST,census_state_sum,bf779f831c2f2dfe13ff7824cb880a754d559db5db0a63d8a507b0430659320b,snapshots/west-installed.csv,400
+installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,MIDWEST,census_state_sum,89322a02301fc993304830c6ae84b41001c2970178613955d32ce5605b789085,snapshots/midwest-installed.csv,400
+installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,NORTHEAST,census_state_sum,26f6d570512d8d8106be1897de3d165c9846152dcaa863e5d00b63c5993f0e21,snapshots/northeast-installed.csv,400
+installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,SOUTH,census_state_sum,ff3c9f7363946b1284d51bf0069227cf6147b13f0d48f7c8e94cb1d82cce528c,snapshots/south-installed.csv,400
+installed_nameplate,https://www.eia.gov/electricity/data/state/,2026-10-07,2025,MW,WEST,census_state_sum,c7fc3bfe30d88a59a68189a234261e3c7cdc752d7e925da55d2f7da043afd514,snapshots/west-installed.csv,400

@@ -85,7 +85,7 @@ def build(raw, out):
         rounded = int(amount.quantize(Decimal(1), rounding=ROUND_HALF_UP))
         relative = f"snapshots/{key.lower()}-installed.csv"
         write_csv(out / relative, ("record_id", "request_id", "technology", "quantity", "unit", "basis", "row_status"),
-                  [(f"EIA860-{YEAR}-{key}", "", "all_sources", rounded, "MW", "nameplate_mw", "operating")])
+                  [(f"EIA860-{YEAR}-{key}", "", "All-Sources", rounded, "MW", "nameplate_mw", "operating")])
         snapshot_hash = sha256((out / relative).read_bytes()).hexdigest()
         checksums[relative] = snapshot_hash
         manifest.append(("installed_nameplate", SOURCE_PAGE, RELEASE, YEAR, "MW", key, "census_state_sum",
