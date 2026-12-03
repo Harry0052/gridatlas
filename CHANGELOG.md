@@ -1,4 +1,9 @@
 # Changelog
+## Unreleased
+
+- Added a browser demo on pinned real EIA-860 data, showing Census-region coverage without inferring headroom.
+- Added CSV export, regional source checksums and a reproducible refresh script.
+- Added an opt-in GitHub Pages deploy workflow.
 
 ## 0.1.0 — 2026-11-23
 

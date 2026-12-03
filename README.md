@@ -1,5 +1,6 @@
 # GridAtlas
 
+[![Open the live demo](https://img.shields.io/badge/Open%20live%20demo-006c52)](https://gridatlas.harrymalhi.chatgpt.site/)
 GridAtlas shows where coarse public planning figures for regional grid capacity are available, missing, stale, or on an incompatible basis. It keeps two products separate:
 
 - operating generator **nameplate MW**
@@ -65,6 +66,10 @@ Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/
 
 See [source attribution, rights, checksums, crosswalk, and architecture](docs/data-sources.md),
 [the report and input schema](docs/schema.md), and [dependency choices](docs/foundation.md).
+
+The live demo is hosted on ChatGPT Sites from the verified CI artifact. For
+automatic GitHub Pages publishing, set Settings → Pages → GitHub Actions and
+create the repository variable `ENABLE_GITHUB_PAGES` with value `true`.
 
 The current release is a pinned offline snapshot. Adding a newer release or a
 queue source requires a vetted compatible geographic crosswalk, not a guessed join.
