@@ -256,6 +256,8 @@ export function mount(doc: Document, atlas: Atlas, geo: Geo, summary: string): v
       }
     });
   });
+  const csvButton = doc.getElementById("dl-csv");
+  csvButton?.addEventListener("click", () => download("gridatlas.csv", csvText(atlas), "text/csv"));
   const jsonButton = doc.getElementById("dl-json");
   const mdButton = doc.getElementById("dl-md");
   jsonButton?.addEventListener("click", () => download("atlas.json", JSON.stringify(atlas, null, 2), "application/json"));
@@ -320,7 +322,7 @@ function drawMap(
   const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "-0.2 -0.2 3.4 3.4");
   svg.setAttribute("role", "group");
-  svg.setAttribute("aria-label", "Synthetic region map");
+  svg.setAttribute("aria-label", "Schematic region tiles");
   const byID = new Map(rows.map((row) => [row.regionId, row]));
   for (const feature of geo.features) {
     const row = byID.get(feature.properties.region_id);
@@ -355,9 +357,10 @@ function drawMap(
     const xs = ring.map((point) => point[0]);
     const ys = ring.map((point) => 3 - point[1]);
     label.setAttribute("x", String(average(xs)));
-    label.setAttribute("y", String(average(ys)));
+    label.setAttribute("y", String(average(ys) + 0.06));
+    label.setAttribute("pointer-events", "none");
     label.setAttribute("text-anchor", "middle");
-    label.setAttribute("font-size", "0.16");
+    label.setAttribute("font-size", "0.13");
     label.textContent = `${row.regionId} ${row.displayStatus}`;
     svg.appendChild(label);
   }
@@ -377,6 +380,22 @@ function fillFor(status: string): string {
 function average(values: number[]): number {
   if (values.length === 0) return 0;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+export function csvText(atlas: Atlas): string {
+  const metrics: MetricKey[] = ["installed_nameplate_mw", "queued_requested_mw", "headroom_mw"];
+  const esc = (value: string | number | null) => {
+    const plain = String(value ?? "");
+    const safe = /^[=+@\-\t\r]/.test(plain) ? "'" + plain : plain;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
+  const lines = [["as_of", "region_id", "metric", "status", "value_mw", "release_date", "source_url", "snapshot_sha256"].map(esc).join(",")];
+  for (const metric of metrics) {
+    for (const row of viewRows(atlas, metric)) {
+      lines.push([atlas.as_of, row.regionId, metric, row.displayStatus, row.valueMW, row.releaseDate, row.sourceURL, row.sha256].map(esc).join(","));
+    }
+  }
+  return lines.join("\r\n") + "\r\n";
 }
 
 function download(filename: string, text: string, type: string): void {

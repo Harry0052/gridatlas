@@ -1,0 +1,15 @@
+{
+  "source": "https://www.eia.gov/electricity/data/state/existcapacity_annual.xlsx",
+  "source_sha256": "5d0958ccf4445e7b9f10f1511476080b43b9e26ac8b050af51d30eef6ea19172",
+  "release_date": "2026-10-07",
+  "reporting_year": "2025",
+  "published_us_nameplate_mw": "1376740.700",
+  "fifty_states_plus_dc_nameplate_mw": "1376740.700",
+  "published_state_totals_used": 51,
+  "snapshot_sha256": {
+    "snapshots/midwest-installed.csv": "6740176504caddf77cdde0a92dfe02a4daf705f19dadb079700f3063654e2425",
+    "snapshots/northeast-installed.csv": "d73b8ba5ebd7942830d0d44820ffa262a01a9393676573996c3374d915bc165a",
+    "snapshots/south-installed.csv": "fe96036868bdd469879011f884317c0077ffa01545624cf4c7fab2bcca90d2c0",
+    "snapshots/west-installed.csv": "bf779f831c2f2dfe13ff7824cb880a754d559db5db0a63d8a507b0430659320b"
+  }
+}

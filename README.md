@@ -7,86 +7,46 @@ GridAtlas shows where coarse public planning figures for regional grid capacity 
 
 Electrical headroom is **unobserved**. The program does not subtract the queue from installed capacity, and it does not draw facilities, lines, or flows.
 
-The demo uses three synthetic regions. It does not measure a real grid.
+The demo uses real annual U.S. Energy Information Administration (EIA)
+nameplate data aggregated to the four U.S. Census regions. Regional queue values
+are marked missing where the coverage cannot be joined defensibly. Headroom is
+always unobserved. The tiles are schematic, not a map of infrastructure.
 
-## Setup
+[![CI](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Install Go 1.22 or newer and Node.js 22. From a clean checkout:
+## Run locally
 
-```bash
-npm ci
-```
-
-No API key is required. Scoring a bundle does not use the network.
-
-## Demo
-
-From the repository root:
+You need Go 1.22+ and Node.js 22+. From a fresh clone:
 
 ```bash
-npm run demo
+npm ci && bash scripts/build-demo.sh
 ```
 
-That compiles the map and writes:
+Open `dist/site/index.html` in your browser. It works offline. Choose a metric
+and use a region tile or a table row to inspect its source date and trace.
+Download CSV for spreadsheets, JSON for automation, or the text summary.
 
-| File | What it is |
-| --- | --- |
-| `dist/demo/summary.md` | Human-readable report |
-| `dist/demo/atlas.json` | Machine-readable report (`gridatlas.atlas.v1`) |
-| `dist/demo/report.html` | Map, table, and the same export buttons |
-| `dist/demo/regions.geojson` | The synthetic rectangles used by the map |
-
-Expected result for as-of **2026-06-01**:
-
-- `SYN-NORTH` installed nameplate **120 MW**, available, released 2026-03-15
-- `SYN-NORTH` queued requested **50 MW**, available, released 2026-04-01
-- `SYN-NORTH` headroom **unobserved**
-- `SYN-CENTRAL` installed nameplate **0 MW (reported zero)**, available
-- `SYN-CENTRAL` queued requested **40 MW**, stale, released 2025-01-01
-- `SYN-SOUTH` installed nameplate **missing** (not zero)
-- `SYN-SOUTH` queued requested **incompatible** because the source unit is MVA
-
-Open the map from the report directory:
+The build pins December 3, 2026 as its as-of date. Compare a later as-of date
+without replacing the source:
 
 ```bash
-go run ./cmd/gridatlas serve --dir dist/demo
+bash scripts/build-demo.sh 2028-01-01
 ```
 
-Then open `http://127.0.0.1:8787/report.html`. The server binds to loopback only. Choose a metric, select a region from the map or the table, and use **Download JSON** or **Download summary**. The trace names the snapshot file and the SHA-256 in the manifest.
-
-A second as-of date shows the queue cell age without dropping its value:
-
-```bash
-go run ./cmd/gridatlas run --input testdata/fixtures/sample --as-of 2026-08-01 --out dist/stale
-```
-
-`SYN-NORTH` queued requested MW stays **50** with release date **2026-04-01**, and the status becomes **stale**.
+Older data stays visible with a **stale** label and its original release date.
+There is no network access during scoring and no key to configure.
 
 ## Checks
 
 ```bash
 bash scripts/ci.sh
+bash scripts/build-demo.sh && python3 scripts/check_demo.py dist/site
 ```
 
-The script installs dependencies, typechecks the map, runs `go test -race`, builds `dist/gridatlas`, runs the demo, and checks that a malformed manifest exits 2.
-
-Useful commands on their own:
-
-```bash
-go run ./cmd/gridatlas help
-go run ./cmd/gridatlas validate --input testdata/fixtures/sample
-go test ./...
-npm test
-```
-
-`go run` prints a program's non-zero status and then exits 1. Use the built binary when you need the exit code itself:
-
-```bash
-go build -o dist/gridatlas ./cmd/gridatlas
-./dist/gridatlas run --input testdata/fixtures/invalid --as-of 2026-06-01 --out dist/invalid-out
-```
-
-That command exits **2** and prints `missing required column "unit"`.
+The first command includes the Go race tests and Node tests and retains the
+original authored edge cases as regressions. The second validates the public
+release aggregates and verifies that no missing cell is exported as zero.
 
 ## What a cell means
 
@@ -101,13 +61,13 @@ That command exits **2** and prints `missing required column "unit"`.
 
 Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/schema.md). The acceptance arithmetic is in [testdata/oracle/sample.txt](testdata/oracle/sample.txt).
 
-## Real data
+## Sources and architecture
 
-The demo does not download EIA-860M or Berkeley Lab Queued Up. Fixture terms are in [NOTICE](NOTICE) and [testdata/fixtures/sample/README.txt](testdata/fixtures/sample/README.txt).
+See [source attribution, rights, checksums, crosswalk, and architecture](docs/data-sources.md),
+[the report and input schema](docs/schema.md), and [dependency choices](docs/foundation.md).
 
-To score a dataset you already have the rights to, aggregate it yourself to the coarse region and write the CSV contract in [docs/schema.md](docs/schema.md). Keep the upstream file outside this repository. A state-to-region sum is incompatible unless the crosswalk marks that method `supported` and you accept the overlap.
-
-There is no separate hardware or model demo.
+The current release is a pinned offline snapshot. Adding a newer release or a
+queue source requires a vetted compatible geographic crosswalk, not a guessed join.
 
 ## License and contributing
 

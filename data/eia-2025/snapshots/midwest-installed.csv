@@ -1,0 +1,2 @@
+record_id,request_id,technology,quantity,unit,basis,row_status
+EIA860-2025-MIDWEST,,all_sources,294356,MW,nameplate_mw,operating

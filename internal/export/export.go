@@ -134,7 +134,7 @@ func Summary(atlas *model.Atlas) string {
 		writeHeadroom(&b, region.Metrics.HeadroomMW)
 	}
 	b.WriteString("## How to trace one finding\n\n")
-	b.WriteString("Pick a metric section. The snapshot file and SHA-256 point at the fixture rows. Included trace lines are the only rows in the value. Duplicate, withdrawn, omitted, and ambiguous lines are not added.\n")
+	b.WriteString("Pick a metric section. The snapshot file and SHA-256 identify the snapshot rows. Included trace lines are the only rows in the value. Duplicate, withdrawn, omitted, and ambiguous lines are not added.\n")
 	return b.String()
 }
 
