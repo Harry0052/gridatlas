@@ -1,0 +1,31 @@
+{
+  "source": "https://www.eia.gov/electricity/data/state/existcapacity_annual.xlsx",
+  "source_page": "https://www.eia.gov/electricity/data/state/",
+  "source_sha256": "5d0958ccf4445e7b9f10f1511476080b43b9e26ac8b050af51d30eef6ea19172",
+  "release_date": "2026-10-07",
+  "reporting_year": "2025",
+  "published_us_nameplate_mw": "1376740.700",
+  "fifty_states_plus_dc_nameplate_mw": "1376740.700",
+  "published_state_totals_used": 51,
+  "sheet_rows_including_header": 57780,
+  "sheet_data_rows": 57779,
+  "regional_nameplate_mw_before_rounding": {
+    "MIDWEST": "294355.500",
+    "NORTHEAST": "153666.500",
+    "SOUTH": "629767.200",
+    "WEST": "298951.500"
+  },
+  "largest_state": {
+    "code": "TX",
+    "name": "Texas",
+    "nameplate_mw": "195966.400",
+    "selection": "maximum Total Electric Power Industry / All Sources state total in the pinned workbook; DC is eligible"
+  },
+  "snapshot_sha256": {
+    "snapshots/midwest-installed.csv": "89322a02301fc993304830c6ae84b41001c2970178613955d32ce5605b789085",
+    "snapshots/northeast-installed.csv": "26f6d570512d8d8106be1897de3d165c9846152dcaa863e5d00b63c5993f0e21",
+    "snapshots/south-installed.csv": "ff3c9f7363946b1284d51bf0069227cf6147b13f0d48f7c8e94cb1d82cce528c",
+    "snapshots/west-installed.csv": "c7fc3bfe30d88a59a68189a234261e3c7cdc752d7e925da55d2f7da043afd514"
+  },
+  "boundary_geometry": "data/census/provenance.json"
+}

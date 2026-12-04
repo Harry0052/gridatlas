@@ -1,7 +1,9 @@
 GridAtlas synthetic fixtures and code are covered by the MIT license in LICENSE.
 
-This repository does not redistribute U.S. Energy Information Administration files or Lawrence Berkeley National Laboratory Queued Up workbooks.
+This repository does not redistribute the EIA workbook or Lawrence Berkeley National Laboratory Queued Up files.
 
-EIA publications are U.S. government works in the public domain. If you adapt an EIA-860M vintage into the CSV contract, cite the U.S. Energy Information Administration and the publication date of that vintage.
+It does ship four regional nameplate aggregates derived from EIA's public-domain annual existing-capacity workbook, and the four Census region polygons derived from the Census Bureau's public-domain 2024 cartographic boundary file. Cite the U.S. Energy Information Administration and the U.S. Census Bureau when you reuse them. Details are in `docs/data-sources.md`.
+
+EIA publications are U.S. government works in the public domain. If you adapt another EIA vintage into the CSV contract, cite the U.S. Energy Information Administration and the publication date of that vintage.
 
 Queued Up redistribution terms were not settled for this release. Do not commit those workbooks here.

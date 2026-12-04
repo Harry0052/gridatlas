@@ -1,0 +1,5 @@
+source_region,atlas_region,mapping_method,supported
+MIDWEST,MIDWEST,census_state_sum,true
+NORTHEAST,NORTHEAST,census_state_sum,true
+SOUTH,SOUTH,census_state_sum,true
+WEST,WEST,census_state_sum,true

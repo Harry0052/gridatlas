@@ -1,3 +1,7 @@
+# Overlap
+
+This note is the original scoping record. The public demo now scores a pinned EIA annual workbook on Census region boundaries. The decision not to estimate headroom, and not to draw facilities or lines, still stands.
+
 # Overlap review
 
 Access date: 2026-11-23.

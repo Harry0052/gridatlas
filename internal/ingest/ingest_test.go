@@ -9,6 +9,40 @@ import (
 	"github.com/Harry0052/gridatlas/internal/repo"
 )
 
+func TestPublicBundleUsesCensusBoundaries(t *testing.T) {
+	root := mustRoot(t)
+	bundle, err := Load(filepath.Join(root, "data", "eia-2025"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bundle.Regions) != 4 || len(bundle.Manifest) != 4 {
+		t.Fatalf("regions %d manifest %d", len(bundle.Regions), len(bundle.Manifest))
+	}
+	if !strings.Contains(string(bundle.GeoJSON), "Census Bureau") || strings.Contains(string(bundle.GeoJSON), `"synthetic":true`) {
+		t.Fatal("public geometry is not the Census boundary bundle")
+	}
+}
+
+func TestRejectsRealGeometryWithoutCensusDisclaimer(t *testing.T) {
+	dir := t.TempDir()
+	writeFixtureSkeleton(t, dir, "SYN-REAL")
+	body := `{
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "properties": {"region_id": "SYN-REAL", "synthetic": false, "boundary_note": "A rectangle with no source."},
+    "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]}
+  }]
+}`
+	if err := os.WriteFile(filepath.Join(dir, "regions.geojson"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Load(dir)
+	if err == nil || !strings.Contains(err.Error(), "not an electrical boundary") {
+		t.Fatal(err)
+	}
+}
+
 func TestSampleValidates(t *testing.T) {
 	root := mustRoot(t)
 	bundle, err := Load(filepath.Join(root, "testdata", "fixtures", "sample"))

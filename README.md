@@ -1,92 +1,72 @@
 # GridAtlas
 
-GridAtlas shows where coarse public planning figures for regional grid capacity are available, missing, stale, or on an incompatible basis. It keeps two products separate:
+**Live demo:** [https://harry0052.github.io/gridatlas/](https://harry0052.github.io/gridatlas/)
+
+The same report is also at [https://gridatlas.harrymalhi.chatgpt.site/](https://gridatlas.harrymalhi.chatgpt.site/).
+
+[![CI](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+GridAtlas is a **Go** program. It shows where coarse public figures for U.S. regional grid capacity are available, missing, stale, or on an incompatible basis. A small TypeScript program, compiled into the page at build time, draws the map. The page has no runtime dependencies.
+
+**Texas alone has 195,966.4 MW of operating nameplate capacity, more than the nine-state Northeast (153,667 MW).** The Census South, which includes Texas, holds 629,767 MW — 36,459 MW more than the West and Midwest combined (593,308 MW). Those integers are half-up rounded sums of the 51 state and DC totals in EIA's annual existing-nameplate workbook for 2025, released 7 October 2026. The workbook's own U.S. total is 1,376,740.700 MW; rounding the four regions adds 1.3 MW. Queue totals for these four regions are missing, not zero. Headroom is unobserved.
+
+![GridAtlas demo: Census regions with the Texas nameplate finding and installed-capacity bars](docs/demo.png)
+
+The two capacity products stay in separate columns:
 
 - operating generator **nameplate MW**
 - distinct active interconnection requests' **requested MW**
 
-Electrical headroom is **unobserved**. The program does not subtract the queue from installed capacity, and it does not draw facilities, lines, or flows.
+Electrical headroom is **unobserved**. The program does not subtract the queue from installed capacity, and it does not draw facilities, lines, or flows. Region shapes are U.S. Census Bureau 2024 cartographic boundaries (public domain), with Alaska and Hawaii inset. They are not electrical boundaries.
 
-The demo uses three synthetic regions. It does not measure a real grid.
+## Architecture
 
-## Setup
-
-Install Go 1.22 or newer and Node.js 22. From a clean checkout:
-
-```bash
-npm ci
+```mermaid
+flowchart LR
+  EIA["EIA-860 annual workbook"] --> Sum["51 state and DC totals"]
+  Census["Census 2024 region boundaries"] --> Polygons["4 public-domain polygons"]
+  Sum --> Engine["Go coverage engine"]
+  Polygons --> Engine
+  Engine --> Page["One static HTML report"]
+  Page --> Pages["GitHub Pages /gridatlas/"]
 ```
 
-No API key is required. Scoring a bundle does not use the network.
+## Run locally
 
-## Demo
-
-From the repository root:
+You need Go 1.22+ and Node.js 22+. From a fresh clone:
 
 ```bash
-npm run demo
+npm ci && bash scripts/build-demo.sh
 ```
 
-That compiles the map and writes:
+Open `dist/site/index.html`. It works offline, including from `https://harry0052.github.io/gridatlas/`. Choose a metric and use a region or a table row to inspect its source date and trace. Download CSV, JSON, or the text summary.
 
-| File | What it is |
-| --- | --- |
-| `dist/demo/summary.md` | Human-readable report |
-| `dist/demo/atlas.json` | Machine-readable report (`gridatlas.atlas.v1`) |
-| `dist/demo/report.html` | Map, table, and the same export buttons |
-| `dist/demo/regions.geojson` | The synthetic rectangles used by the map |
-
-Expected result for as-of **2026-06-01**:
-
-- `SYN-NORTH` installed nameplate **120 MW**, available, released 2026-03-15
-- `SYN-NORTH` queued requested **50 MW**, available, released 2026-04-01
-- `SYN-NORTH` headroom **unobserved**
-- `SYN-CENTRAL` installed nameplate **0 MW (reported zero)**, available
-- `SYN-CENTRAL` queued requested **40 MW**, stale, released 2025-01-01
-- `SYN-SOUTH` installed nameplate **missing** (not zero)
-- `SYN-SOUTH` queued requested **incompatible** because the source unit is MVA
-
-Open the map from the report directory:
+The build pins 3 December 2026 as its as-of date. Compare a later as-of date without replacing the source:
 
 ```bash
-go run ./cmd/gridatlas serve --dir dist/demo
+bash scripts/build-demo.sh 2028-01-01
 ```
 
-Then open `http://127.0.0.1:8787/report.html`. The server binds to loopback only. Choose a metric, select a region from the map or the table, and use **Download JSON** or **Download summary**. The trace names the snapshot file and the SHA-256 in the manifest.
-
-A second as-of date shows the queue cell age without dropping its value:
-
-```bash
-go run ./cmd/gridatlas run --input testdata/fixtures/sample --as-of 2026-08-01 --out dist/stale
-```
-
-`SYN-NORTH` queued requested MW stays **50** with release date **2026-04-01**, and the status becomes **stale**.
+Older data stays visible with a **stale** label and its original release date. Scoring does not use the network.
 
 ## Checks
 
 ```bash
 bash scripts/ci.sh
+bash scripts/build-demo.sh && python3 scripts/check_demo.py dist/site
 ```
 
-The script installs dependencies, typechecks the map, runs `go test -race`, builds `dist/gridatlas`, runs the demo, and checks that a malformed manifest exits 2.
+The first command includes the Go race tests and Node tests and keeps the authored edge cases as regressions. The second checks the public EIA totals, the Census geometry checksum, and that no missing cell is exported as zero.
 
-Useful commands on their own:
+Rebuild the inputs only when you intend to review a new upstream file:
 
 ```bash
-go run ./cmd/gridatlas help
-go run ./cmd/gridatlas validate --input testdata/fixtures/sample
-go test ./...
-npm test
+python3 scripts/build_boundaries.py
+python3 scripts/fetch_data.py
 ```
 
-`go run` prints a program's non-zero status and then exits 1. Use the built binary when you need the exit code itself:
-
-```bash
-go build -o dist/gridatlas ./cmd/gridatlas
-./dist/gridatlas run --input testdata/fixtures/invalid --as-of 2026-06-01 --out dist/invalid-out
-```
-
-That command exits **2** and prints `missing required column "unit"`.
+A changed EIA or Census checksum stops the script instead of mixing vintages.
 
 ## What a cell means
 
@@ -99,16 +79,14 @@ That command exits **2** and prints `missing required column "unit"`.
 | incompatible | The unit is not MW, the basis does not match the product, or the crosswalk marks the join unsupported. |
 | unobserved | Headroom. Always. |
 
-Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/schema.md). The acceptance arithmetic is in [testdata/oracle/sample.txt](testdata/oracle/sample.txt).
+Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/schema.md). The public arithmetic is in [docs/validation.md](docs/validation.md). The synthetic acceptance case is in [testdata/oracle/sample.txt](testdata/oracle/sample.txt).
 
-## Real data
+## Sources
 
-The demo does not download EIA-860M or Berkeley Lab Queued Up. Fixture terms are in [NOTICE](NOTICE) and [testdata/fixtures/sample/README.txt](testdata/fixtures/sample/README.txt).
+Provenance, rights, checksums, and row counts are in [docs/data-sources.md](docs/data-sources.md). The report schema is in [docs/schema.md](docs/schema.md). Dependency choices are in [docs/foundation.md](docs/foundation.md).
 
-To score a dataset you already have the rights to, aggregate it yourself to the coarse region and write the CSV contract in [docs/schema.md](docs/schema.md). Keep the upstream file outside this repository. A state-to-region sum is incompatible unless the crosswalk marks that method `supported` and you accept the overlap.
-
-There is no separate hardware or model demo.
+GitHub Pages publishes `dist/site` from the workflow in `.github/workflows/pages.yml` on `main`. The page is one HTML file, so it loads at `/gridatlas/` with no extra assets.
 
 ## License and contributing
 
-MIT. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
+MIT. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
