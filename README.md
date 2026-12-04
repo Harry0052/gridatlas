@@ -1,20 +1,36 @@
 # GridAtlas
 
-[![Open the live demo](https://img.shields.io/badge/Open%20live%20demo-006c52)](https://gridatlas.harrymalhi.chatgpt.site/)
-GridAtlas shows where coarse public planning figures for regional grid capacity are available, missing, stale, or on an incompatible basis. It keeps two products separate:
+**Live demo:** [https://harry0052.github.io/gridatlas/](https://harry0052.github.io/gridatlas/)
+
+The same report is also at [https://gridatlas.harrymalhi.chatgpt.site/](https://gridatlas.harrymalhi.chatgpt.site/).
+
+[![CI](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+GridAtlas is a **Go** program. It shows where coarse public figures for U.S. regional grid capacity are available, missing, stale, or on an incompatible basis. A small TypeScript program, compiled into the page at build time, draws the map. The page has no runtime dependencies.
+
+**Texas alone has 195,966.4 MW of operating nameplate capacity, more than the nine-state Northeast (153,667 MW).** The Census South, which includes Texas, holds 629,767 MW — 36,459 MW more than the West and Midwest combined (593,308 MW). Those integers are half-up rounded sums of the 51 state and DC totals in EIA's annual existing-nameplate workbook for 2025, released 7 October 2026. The workbook's own U.S. total is 1,376,740.700 MW; rounding the four regions adds 1.3 MW. Queue totals for these four regions are missing, not zero. Headroom is unobserved.
+
+![GridAtlas demo: Census regions with the Texas nameplate finding and installed-capacity bars](docs/demo.png)
+
+The two capacity products stay in separate columns:
 
 - operating generator **nameplate MW**
 - distinct active interconnection requests' **requested MW**
 
-Electrical headroom is **unobserved**. The program does not subtract the queue from installed capacity, and it does not draw facilities, lines, or flows.
+Electrical headroom is **unobserved**. The program does not subtract the queue from installed capacity, and it does not draw facilities, lines, or flows. Region shapes are U.S. Census Bureau 2024 cartographic boundaries (public domain), with Alaska and Hawaii inset. They are not electrical boundaries.
 
-The demo uses real annual U.S. Energy Information Administration (EIA)
-nameplate data aggregated to the four U.S. Census regions. Regional queue values
-are marked missing where the coverage cannot be joined defensibly. Headroom is
-always unobserved. The tiles are schematic, not a map of infrastructure.
+## Architecture
 
-[![CI](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/gridatlas/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+```mermaid
+flowchart LR
+  EIA["EIA-860 annual workbook"] --> Sum["51 state and DC totals"]
+  Census["Census 2024 region boundaries"] --> Polygons["4 public-domain polygons"]
+  Sum --> Engine["Go coverage engine"]
+  Polygons --> Engine
+  Engine --> Page["One static HTML report"]
+  Page --> Pages["GitHub Pages /gridatlas/"]
+```
 
 ## Run locally
 
@@ -24,19 +40,15 @@ You need Go 1.22+ and Node.js 22+. From a fresh clone:
 npm ci && bash scripts/build-demo.sh
 ```
 
-Open `dist/site/index.html` in your browser. It works offline. Choose a metric
-and use a region tile or a table row to inspect its source date and trace.
-Download CSV for spreadsheets, JSON for automation, or the text summary.
+Open `dist/site/index.html`. It works offline, including from `https://harry0052.github.io/gridatlas/`. Choose a metric and use a region or a table row to inspect its source date and trace. Download CSV, JSON, or the text summary.
 
-The build pins December 3, 2026 as its as-of date. Compare a later as-of date
-without replacing the source:
+The build pins 3 December 2026 as its as-of date. Compare a later as-of date without replacing the source:
 
 ```bash
 bash scripts/build-demo.sh 2028-01-01
 ```
 
-Older data stays visible with a **stale** label and its original release date.
-There is no network access during scoring and no key to configure.
+Older data stays visible with a **stale** label and its original release date. Scoring does not use the network.
 
 ## Checks
 
@@ -45,9 +57,16 @@ bash scripts/ci.sh
 bash scripts/build-demo.sh && python3 scripts/check_demo.py dist/site
 ```
 
-The first command includes the Go race tests and Node tests and retains the
-original authored edge cases as regressions. The second validates the public
-release aggregates and verifies that no missing cell is exported as zero.
+The first command includes the Go race tests and Node tests and keeps the authored edge cases as regressions. The second checks the public EIA totals, the Census geometry checksum, and that no missing cell is exported as zero.
+
+Rebuild the inputs only when you intend to review a new upstream file:
+
+```bash
+python3 scripts/build_boundaries.py
+python3 scripts/fetch_data.py
+```
+
+A changed EIA or Census checksum stops the script instead of mixing vintages.
 
 ## What a cell means
 
@@ -60,20 +79,14 @@ release aggregates and verifies that no missing cell is exported as zero.
 | incompatible | The unit is not MW, the basis does not match the product, or the crosswalk marks the join unsupported. |
 | unobserved | Headroom. Always. |
 
-Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/schema.md). The acceptance arithmetic is in [testdata/oracle/sample.txt](testdata/oracle/sample.txt).
+Definitions, thresholds, and the versioned columns are in [docs/schema.md](docs/schema.md). The public arithmetic is in [docs/validation.md](docs/validation.md). The synthetic acceptance case is in [testdata/oracle/sample.txt](testdata/oracle/sample.txt).
 
-## Sources and architecture
+## Sources
 
-See [source attribution, rights, checksums, crosswalk, and architecture](docs/data-sources.md),
-[the report and input schema](docs/schema.md), and [dependency choices](docs/foundation.md).
+Provenance, rights, checksums, and row counts are in [docs/data-sources.md](docs/data-sources.md). The report schema is in [docs/schema.md](docs/schema.md). Dependency choices are in [docs/foundation.md](docs/foundation.md).
 
-The live demo is hosted on ChatGPT Sites from the verified CI artifact. For
-automatic GitHub Pages publishing, set Settings → Pages → GitHub Actions and
-create the repository variable `ENABLE_GITHUB_PAGES` with value `true`.
-
-The current release is a pinned offline snapshot. Adding a newer release or a
-queue source requires a vetted compatible geographic crosswalk, not a guessed join.
+GitHub Pages publishes `dist/site` from the workflow in `.github/workflows/pages.yml` on `main`. The page is one HTML file, so it loads at `/gridatlas/` with no extra assets.
 
 ## License and contributing
 
-MIT. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
+MIT. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

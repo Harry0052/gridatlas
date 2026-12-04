@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GridAtlas report</title>
+<title>GridAtlas — Census region nameplate coverage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f4f1ea'/%3E%3Cpath d='M6 8h8v7H6zm10 0h10v7H16zM6 17h14v7H6zm16 0h4v7h-4z' fill='%231f6f5b'/%3E%3C/svg%3E">
 <style>
   :root {
-    --ink: #1b1914;
+    --ink: #1c1915;
     --muted: #5c564c;
     --paper: #f3efe6;
     --panel: #fffdf8;
-    --line: #d8d0c3;
+    --line: #d9d1c3;
     --focus: #0b3a4a;
+    --bar: #1f6f5b;
     --available: #0f6e56;
     --stale: #8a5a00;
     --missing: #4d5560;
@@ -34,31 +36,57 @@
     padding: 0.4rem 0.7rem;
   }
   .skip:focus { top: 0.5rem; }
-  header, main { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; }
-  header { padding: 1.5rem 0 0.5rem; }
-  .eyebrow { margin: 0; letter-spacing: 0.08em; text-transform: uppercase; color: var(--focus); font-size: 0.78rem; }
-  h1 { margin: 0.2rem 0; font-family: Georgia, "Iowan Old Style", serif; font-size: 2rem; line-height: 1.15; }
-  h2 { font-family: Georgia, "Iowan Old Style", serif; font-size: 1.35rem; margin: 0 0 0.5rem; }
-  .lede, .note { color: var(--muted); }
+  header, main { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+  header { padding: 1.6rem 0 0.4rem; }
+  .eyebrow {
+    margin: 0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--focus);
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+  .kicker { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.92rem; }
+  h1 {
+    margin: 0.25rem 0 0.6rem;
+    max-width: 22ch;
+    font-family: Georgia, "Iowan Old Style", Palatino, serif;
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+  h2 { font-family: Georgia, "Iowan Old Style", Palatino, serif; font-size: 1.3rem; font-weight: 500; margin: 0 0 0.55rem; }
+  .lede { margin: 0; max-width: 68ch; font-size: 1.05rem; }
+  .source-line { margin: 0.75rem 0 0; max-width: 78ch; color: var(--muted); font-size: 0.92rem; }
   .panel {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 0.9rem 1rem;
     margin: 1rem 0;
   }
   .limitations li + li { margin-top: 0.35rem; }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   legend { padding: 0 0.3rem; font-weight: 650; }
   .choices { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
   label { display: flex; gap: 0.4rem; align-items: center; }
-  button, .choice input { accent-color: var(--focus); }
-  button, [role="button"], tr[tabindex], path { }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .layout { display: grid; grid-template-columns: minmax(240px, 0.8fr) 1.4fr; gap: 1rem; align-items: start; }
+  .bars[hidden] { display: none; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 7.2rem minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    align-items: center;
+    margin: 0.4rem 0;
+  }
+  .bar-track { background: #e7e1d6; height: 0.72rem; border-radius: 999px; overflow: hidden; }
+  .bar-fill { background: var(--bar); height: 100%; border-radius: 999px; }
+  .bar-row span:last-child { font-variant-numeric: tabular-nums; }
+  .layout { display: grid; grid-template-columns: minmax(280px, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
   .layout > * { min-width: 0; }
-  svg { width: 100%; height: auto; background: #f7f4ee; border: 1px solid var(--line); border-radius: 8px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
+  svg { width: 100%; height: auto; background: #d7e4ea; border-radius: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; margin: 0.7rem 0 0; }
   .legend li, .badge { border-radius: 999px; padding: 0.1rem 0.55rem; font-size: 0.85rem; border: 1px solid transparent; }
   .status-available { background: #d7efe6; color: var(--available); }
   .status-stale { background: #f8e7c4; color: var(--stale); }
@@ -67,6 +95,7 @@
   .status-unobserved { background: #e4ebf5; color: var(--unobserved); }
   table { width: 100%; border-collapse: collapse; background: var(--panel); }
   th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 0.45rem 0.4rem; vertical-align: top; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   th { font-size: 0.85rem; }
   tr[aria-selected="true"] { background: #e7f0f3; }
   .table-scroll { max-width: 100%; overflow-x: auto; }
@@ -79,12 +108,17 @@
     border-radius: 6px;
     padding: 0.5rem 0.8rem;
     font: inherit;
+    cursor: pointer;
   }
   #live { min-height: 1.5rem; margin: 0.5rem 0; }
-  @media (max-width: 640px) {
+  .note { color: var(--muted); }
+  .callouts { margin: 0.4rem 0 0; }
+  .callouts p { margin: 0.2rem 0; }
+  @media (max-width: 800px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
-    h1 { font-size: 1.6rem; }
-    .table-scroll { max-width: 100%; }
+    h1 { max-width: none; }
+    .bar-row { grid-template-columns: 6.2rem minmax(0, 1fr); }
+    .bar-row span:last-child { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -92,10 +126,17 @@
 <a class="skip" href="#results">Skip to results</a>
 <header>
   <p class="eyebrow">GridAtlas</p>
-  <h1>Regional data-coverage atlas</h1>
-  <p class="lede">Installed nameplate MW, queued requested MW, and unobserved headroom stay in separate columns. A missing cell is not zero, and a stale cell keeps its original date.</p>
+  <p class="kicker" id="kicker">Coverage atlas</p>
+  <h1 id="title">Regional data-coverage atlas</h1>
+  <p class="lede" id="lede">Installed nameplate MW, queued requested MW, and unobserved headroom stay in separate columns. A missing cell is not zero, and a stale cell keeps its original date.</p>
+  <p class="source-line" id="finding-source"></p>
 </header>
 <main>
+  <section class="panel bars" id="bars" hidden></section>
+  <div class="callouts">
+    <p class="note" id="queue-note"></p>
+    <p class="note" id="headroom-note"></p>
+  </div>
   <section class="panel limitations" aria-labelledby="limits-title">
     <h2 id="limits-title">Limitations</h2>
     <ul id="limits"></ul>
@@ -113,8 +154,8 @@
   <p id="live" aria-live="polite" aria-atomic="true"></p>
   <div class="layout">
     <section class="panel" aria-labelledby="map-title">
-      <h2 id="map-title">Region tiles</h2>
-      <p class="note">Schematic tiles, not administrative boundaries or infrastructure.</p>
+      <h2 id="map-title">Regions</h2>
+      <p class="note" id="map-note">Boundaries are drawn from the bundle geometry.</p>
       <div id="map"></div>
       <ul class="legend" aria-label="Status legend">
         <li class="status-available">available</li>
@@ -159,6 +200,7 @@
 <script type="application/json" id="gridatlas-atlas">__GRIDATLAS_ATLAS__</script>
 <script type="application/json" id="gridatlas-geo">__GRIDATLAS_GEO__</script>
 <script type="application/json" id="gridatlas-summary">__GRIDATLAS_SUMMARY__</script>
+<script type="application/json" id="gridatlas-provenance">{}</script>
 <script type="module">
 __GRIDATLAS_SCRIPT__
 </script>

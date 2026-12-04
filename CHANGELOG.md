@@ -2,8 +2,10 @@
 ## Unreleased
 
 - Added a browser demo on pinned real EIA-860 data, showing Census-region coverage without inferring headroom.
+- Replaced the schematic region tiles with Census Bureau 2024 cartographic boundaries, public domain, with Alaska and Hawaii inset.
+- Recorded the Texas and South nameplate comparisons, the 1.3 MW rounding gap, and the workbook row count.
 - Added CSV export, regional source checksums and a reproducible refresh script.
-- Added an opt-in GitHub Pages deploy workflow.
+- Publish the static demo with GitHub Pages on the default branch.
 
 ## 0.1.0 — 2026-11-23
 

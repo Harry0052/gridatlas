@@ -6,7 +6,7 @@ Decision carried forward from `docs/overlap.md`: proceed with a separate local a
 
 A regional energy researcher compares public planning releases. They load a coarse regional bundle, set a frozen as-of date, and read one cell per region per metric. Each cell says whether the figure is available, stale, missing, or incompatible, shows the value only when the basis is defensible, and keeps the release date beside it. Headroom is always unobserved.
 
-The shipped demo uses three synthetic planning regions (`SYN-NORTH`, `SYN-CENTRAL`, `SYN-SOUTH`) and two products: operating generator nameplate MW, and distinct active interconnection requests' requested MW.
+The public demo uses the four U.S. Census regions and EIA annual nameplate totals. The regression fixture still uses three synthetic planning regions (`SYN-NORTH`, `SYN-CENTRAL`, `SYN-SOUTH`). Both use the same two products: operating generator nameplate MW, and distinct active interconnection requests' requested MW.
 
 ## Minimum dependencies
 
@@ -14,7 +14,7 @@ The shipped demo uses three synthetic planning regions (`SYN-NORTH`, `SYN-CENTRA
 - Node.js 22 and TypeScript 5.6.3, development-only, to typecheck and compile the map. The page has no runtime package dependencies.
 - No network access while scoring a bundle. No API key, account, or paid service.
 
-Provenance path for the demo is the in-repository synthetic bundle: authored geometries, authored rows, SHA-256 of each snapshot, and a generation note in `testdata/fixtures/sample/MANIFEST.txt`. Real EIA-860M files are US government public domain and may be adapted by a user into the same CSV contract later. Berkeley Lab Queued Up files are not bundled; their redistribution terms stayed unresolved in P01.
+Provenance for the public demo is the pinned EIA annual workbook and the Census 2024 region boundary file, both U.S. government public domain. Checksums, row counts, and the rounding gap are in `docs/data-sources.md` and `docs/validation.md`. The synthetic bundle remains the regression fixture: authored geometries, authored rows, and SHA-256 of each snapshot. Berkeley Lab Queued Up files are not bundled; their regions do not match the Census regions, so the public queue cells stay missing.
 
 ## Acceptance case
 
@@ -39,4 +39,4 @@ A second region or fixture with no supported crosswalk displays unknown (status 
 
 ## Out of scope
 
-Facility footprints, asset paths, outages, real-time topology, electrical flow, and any available-capacity or headroom estimate. Approximate rectangles in the demo are labeled synthetic. They are not administrative boundaries and not grid infrastructure.
+Facility footprints, asset paths, outages, real-time topology, electrical flow, and any available-capacity or headroom estimate. The public map uses Census region outlines and says they are not electrical boundaries. Rectangles in the synthetic fixture are labeled synthetic.

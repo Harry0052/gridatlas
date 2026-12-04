@@ -181,8 +181,8 @@ func loadGeo(root string, regions []model.Region) ([]byte, error) {
 				BoundaryNote string `json:"boundary_note"`
 			} `json:"properties"`
 			Geometry struct {
-				Type        string        `json:"type"`
-				Coordinates [][][]float64 `json:"coordinates"`
+				Type        string          `json:"type"`
+				Coordinates json.RawMessage `json:"coordinates"`
 			} `json:"geometry"`
 		} `json:"features"`
 	}
@@ -193,15 +193,28 @@ func loadGeo(root string, regions []model.Region) ([]byte, error) {
 		return nil, fail("schema", "regions.geojson", "type must be FeatureCollection")
 	}
 	seen := map[string]bool{}
+	totalPoints := 0
 	for i, feature := range doc.Features {
-		if feature.Type != "Feature" || feature.Geometry.Type != "Polygon" {
-			return nil, fail("schema", "regions.geojson", "feature %d must be a Polygon feature", i)
+		if feature.Type != "Feature" {
+			return nil, fail("schema", "regions.geojson", "feature %d must be a Feature", i)
 		}
-		if feature.Properties.Synthetic == nil || !*feature.Properties.Synthetic {
-			return nil, fail("schema", "regions.geojson", "feature %d must set synthetic to true", i)
+		if feature.Properties.Synthetic == nil {
+			return nil, fail("schema", "regions.geojson", "feature %d must set synthetic", i)
 		}
-		if !strings.Contains(strings.ToLower(feature.Properties.BoundaryNote), "synthetic") {
-			return nil, fail("schema", "regions.geojson", "feature %d boundary_note must say that the shape is synthetic", i)
+		rings, ringErr := geometryRings(feature.Geometry.Type, feature.Geometry.Coordinates)
+		if ringErr != nil {
+			return nil, fail("schema", "regions.geojson", "feature %d %s", i, ringErr.Error())
+		}
+		note := strings.ToLower(feature.Properties.BoundaryNote)
+		if *feature.Properties.Synthetic {
+			if !strings.Contains(note, "synthetic") {
+				return nil, fail("schema", "regions.geojson", "feature %d boundary_note must say that the shape is synthetic", i)
+			}
+			if feature.Geometry.Type != "Polygon" || len(rings) != 1 || len(rings[0]) > model.MaxSyntheticPoints {
+				return nil, fail("schema", "regions.geojson", "feature %d synthetic geometry must be one short polygon ring", i)
+			}
+		} else if !strings.Contains(note, "census bureau") || !strings.Contains(note, "not an electrical boundary") {
+			return nil, fail("schema", "regions.geojson", "feature %d real boundary_note must cite the Census Bureau and say it is not an electrical boundary", i)
 		}
 		if !regionIDPattern.MatchString(feature.Properties.RegionID) {
 			return nil, fail("schema", "regions.geojson", "feature %d has an invalid region_id", i)
@@ -210,21 +223,26 @@ func loadGeo(root string, regions []model.Region) ([]byte, error) {
 			return nil, fail("schema", "regions.geojson", "duplicate feature for %s", feature.Properties.RegionID)
 		}
 		seen[feature.Properties.RegionID] = true
-		if len(feature.Geometry.Coordinates) != 1 {
-			return nil, fail("schema", "regions.geojson", "feature %d must have one ring", i)
+		if len(rings) == 0 {
+			return nil, fail("schema", "regions.geojson", "feature %d has no rings", i)
 		}
-		ring := feature.Geometry.Coordinates[0]
-		if len(ring) < 4 || len(ring) > 64 {
-			return nil, fail("bounds", "regions.geojson", "feature %d ring length is out of bounds", i)
-		}
-		first, last := ring[0], ring[len(ring)-1]
-		if len(first) != 2 || first[0] != last[0] || first[1] != last[1] {
-			return nil, fail("schema", "regions.geojson", "feature %d ring must be closed", i)
-		}
-		for _, point := range ring {
-			if len(point) != 2 || point[0] < -180 || point[0] > 180 || point[1] < -90 || point[1] > 90 {
-				return nil, fail("bounds", "regions.geojson", "feature %d has a coordinate outside lon/lat bounds", i)
+		for _, ring := range rings {
+			if len(ring) < 4 || len(ring) > model.MaxRingPoints {
+				return nil, fail("bounds", "regions.geojson", "feature %d ring length is out of bounds", i)
 			}
+			first, last := ring[0], ring[len(ring)-1]
+			if len(first) != 2 || len(last) != 2 || first[0] != last[0] || first[1] != last[1] {
+				return nil, fail("schema", "regions.geojson", "feature %d ring must be closed", i)
+			}
+			for _, point := range ring {
+				if len(point) != 2 || point[0] < -180 || point[0] > 180 || point[1] < -90 || point[1] > 90 {
+					return nil, fail("bounds", "regions.geojson", "feature %d has a coordinate outside lon/lat bounds", i)
+				}
+			}
+			totalPoints += len(ring)
+		}
+		if totalPoints > model.MaxGeometryPoints {
+			return nil, fail("bounds", "regions.geojson", "geometry has too many coordinates")
 		}
 	}
 	for _, region := range regions {
@@ -236,6 +254,29 @@ func loadGeo(root string, regions []model.Region) ([]byte, error) {
 		return nil, fail("schema", "regions.geojson", "features must match regions.csv exactly")
 	}
 	return data, nil
+}
+
+func geometryRings(kind string, raw json.RawMessage) ([][][]float64, error) {
+	switch kind {
+	case "Polygon":
+		var rings [][][]float64
+		if err := json.Unmarshal(raw, &rings); err != nil {
+			return nil, fmt.Errorf("has invalid polygon coordinates")
+		}
+		return rings, nil
+	case "MultiPolygon":
+		var polygons [][][][]float64
+		if err := json.Unmarshal(raw, &polygons); err != nil {
+			return nil, fmt.Errorf("has invalid multipolygon coordinates")
+		}
+		rings := make([][][]float64, 0, len(polygons))
+		for _, polygon := range polygons {
+			rings = append(rings, polygon...)
+		}
+		return rings, nil
+	default:
+		return nil, fmt.Errorf("must be a Polygon or MultiPolygon")
+	}
 }
 
 func loadManifest(root string, regions []model.Region) ([]model.ManifestRow, map[string][]model.Measurement, error) {

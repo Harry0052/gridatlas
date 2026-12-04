@@ -7,4 +7,4 @@
 | [Node.js](https://github.com/nodejs/node/blob/main/LICENSE) | MIT and bundled component notices; compiler and test host, not bundled into the report. |
 | [CPython](https://docs.python.org/3/license.html) | Python Software Foundation License; data refresh/verification only. |
 
-Public-domain EIA and Census material is attributed in [Data sources](docs/data-sources.md).
+Public-domain EIA aggregates and Census cartographic boundaries are attributed in [Data sources](docs/data-sources.md). The boundary file is `cb_2024_us_region_20m`. No MapLibre, Leaflet, or D3 code is bundled.

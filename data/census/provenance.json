@@ -1,0 +1,15 @@
+{
+  "source_url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_region_20m.zip",
+  "source_sha256": "a154c3c2604cd7fab7347cd0abccc45c1e494fe91ddc373f32fab9a184310427",
+  "vintage": "2024",
+  "resolution": "20m",
+  "product": "cb_2024_us_region_20m",
+  "license": "U.S. government work, public domain",
+  "attribution": "U.S. Census Bureau, Cartographic Boundary Files, 2024.",
+  "regions_geojson": "data/eia-2025/regions.geojson",
+  "regions_geojson_sha256": "21ef0be0908e9b0ba6f8691daf19848165f1f1aa969f86b1bcae151427af4cbc",
+  "rounding": "coordinates rounded half-up to 0.00001 degree; rings are not otherwise simplified",
+  "features": 4,
+  "parts": 81,
+  "points": 6969
+}

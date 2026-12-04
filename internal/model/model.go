@@ -36,11 +36,14 @@ const (
 	ReasonNotEstimated         = "not_estimated"
 
 	// MaxAggregateMW refuses a sum that cannot be a coarse regional total in this schema.
-	MaxAggregateMW = 10_000_000
-	MaxQuantityMW  = 10_000_000
-	MaxFileBytes   = 1 << 20
-	MaxRows        = 10000
-	MaxRegions     = 64
+	MaxAggregateMW     = 10_000_000
+	MaxQuantityMW      = 10_000_000
+	MaxFileBytes       = 1 << 20
+	MaxRows            = 10000
+	MaxRegions         = 64
+	MaxRingPoints      = 8192
+	MaxGeometryPoints  = 100000
+	MaxSyntheticPoints = 64
 )
 
 // Region is one coarse atlas area. It is not an electrical boundary.
