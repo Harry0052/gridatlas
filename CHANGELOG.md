@@ -6,6 +6,7 @@
 - Recorded the Texas and South nameplate comparisons, the 1.3 MW rounding gap, and the workbook row count.
 - Added CSV export, regional source checksums and a reproducible refresh script.
 - Publish the static demo with GitHub Pages on the default branch.
+- Let the Pages workflow enable the site when it is not already turned on.
 
 ## 0.1.0 — 2026-11-23
 
