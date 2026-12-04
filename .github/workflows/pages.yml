@@ -42,6 +42,10 @@ jobs:
       # The HTML inlines its data, so the base path needs no asset rewrite.
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+        with:
+          # The workflow token can create the Pages site. A 403 from the
+          # agent token left the site disabled, which failed this step on main.
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
